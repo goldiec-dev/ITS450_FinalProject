@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ title }}</title>
+  <style>
+    body { font-family: sans-serif; max-width: 420px; margin: 4em auto; }
+    .banner { padding: .5em 1em; border-radius: 4px; color: #fff; background: {{ color }}; }
+    label { display: block; margin-top: 1em; }
+    input { width: 100%; padding: .4em; box-sizing: border-box; }
+    button { margin-top: 1em; padding: .5em 1.5em; }
+    .msg { margin-top: 1em; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="banner">{{ title }}</div>
+  <form method="post" action="/login">
+    <label>Username <input name="username" autocomplete="off"></label>
+    <label>Password <input name="password" type="password"></label>
+    <button type="submit">Log in</button>
+  </form>
+  {% if message %}<div class="msg">{{ message }}</div>{% endif %}
+  <p><small>Demo accounts: alice / wonderland, bob / builder</small></p>
+</body>
+</html>

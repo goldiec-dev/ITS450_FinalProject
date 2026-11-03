@@ -1,0 +1,71 @@
+# Log Injection Demo lab stack.
+# All ports are bound to 127.0.0.1 so the lab is only reachable from this machine.
+
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.0
+    container_name: lid-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false   # lab only, never in production
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    ports:
+      - "127.0.0.1:9200:9200"
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.15.0
+    container_name: lid-logstash
+    environment:
+      - xpack.monitoring.enabled=false
+      - LS_JAVA_OPTS=-Xms512m -Xmx512m
+    volumes:
+      - ./logstash/pipeline:/usr/share/logstash/pipeline:ro
+      - ./logs:/logs:ro
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.15.0
+    container_name: lid-kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "127.0.0.1:5601:5601"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
+  # Vulnerable app: writes raw user input into a plain-text log.
+  vulnerable-app:
+    build: ./app
+    container_name: lid-vulnerable-app
+    command: ["gunicorn", "-b", "0.0.0.0:5000", "vulnerable_app:app"]
+    environment:
+      - LOG_FILE=/logs/vulnerable.log
+    ports:
+      - "127.0.0.1:5001:5000"
+    volumes:
+      - ./logs:/logs
+
+  # Fixed app: validates input, neutralizes control characters, logs JSON.
+  secure-app:
+    build: ./app
+    container_name: lid-secure-app
+    command: ["gunicorn", "-b", "0.0.0.0:5000", "secure_app:app"]
+    environment:
+      - LOG_FILE=/logs/secure.log
+    ports:
+      - "127.0.0.1:5002:5000"
+    volumes:
+      - ./logs:/logs
+
+volumes:
+  es-data:
