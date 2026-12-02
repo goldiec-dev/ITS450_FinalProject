@@ -127,11 +127,6 @@ pip install flask
    chmod +x burpsuite_community_linux_*.sh
    ./burpsuite_community_linux_*.sh
    ```
-3. Start Burp → **Proxy → Intercept**, then either use Burp's built-in browser
-   ("Open browser").
-4. Use **Repeater** (Ctrl+R on a captured request) to edit and resend requests.
-   In Repeater's Inspector or Hex view you can see and edit special characters
-   like CR/LF exactly.
 
 | Service | URL |
 |---|---|
