@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""Generate ordinary (benign) login traffic against both apps.
-
-This gives a baseline of legitimate events in Kibana to compare against
-whatever you send later with Scapy or Burp.
+"""Generate benign login traffic against both apps.Gives a baseline of legitimate events in Kibana
 
 Usage:  python3 scripts/normal_traffic.py [count]
 """

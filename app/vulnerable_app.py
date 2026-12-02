@@ -24,7 +24,7 @@ _handler.setFormatter(_formatter)
 logger.addHandler(_handler)
 
 app = Flask(__name__)
-PAGE = {"title": "Vulnerable App (plain-text logging)", "color": "#c0392b"}
+PAGE = {"title": "ITS450 Final Project App", "color": "#c0392b"}
 
 
 @app.get("/")
@@ -38,7 +38,7 @@ def login():
     password = request.form.get("password", "")
     client_ip = request.remote_addr
 
-    # VULNERABLE: raw user input goes straight into the log line.
+    # raw user input goes into the log line.
     if check_credentials(username, password):
         logger.info("Successful login for user: %s from %s", username, client_ip)
         return render_template("login.html", message=f"Welcome, {username}!", **PAGE)

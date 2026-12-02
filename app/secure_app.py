@@ -68,7 +68,7 @@ def log_event(level: int, event: str, **fields) -> None:
 
 
 app = Flask(__name__)
-PAGE = {"title": "Secure App (structured logging)", "color": "#27ae60"}
+PAGE = {"title": "ITS450 Final Project App", "color": "#27ae60"}
 
 
 @app.get("/")
@@ -83,7 +83,7 @@ def login():
     client_ip = request.remote_addr
 
     if not USERNAME_RE.fullmatch(username):
-        # Rejected input is still recorded, but escaped and in its own field.
+        # Rejected input is escaped and in its own field.
         log_event(logging.WARNING, "login_rejected_invalid_username",
                   username=username, client_ip=client_ip)
         return render_template("login.html", message="Invalid username format.", **PAGE), 400
